@@ -15,6 +15,7 @@ var (
 	// Input options
 	commandStr  string
 	commandFile string
+	commandStdin bool
 
 	// Minimization options
 	minimizeHeaders bool
@@ -85,8 +86,8 @@ var rootCmd = &cobra.Command{
 				}
 			}
 			curlCmd = string(fileBytes)
-		} else if stdinAvailable() {
-			// If no command source is specified but stdin is available, read from stdin
+		} else if commandStdin || stdinAvailable() {
+			// If stdin is selected or no command source is specified but stdin is available, read from stdin
 			fileBytes, err := io.ReadAll(os.Stdin)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Error reading from stdin: %v\n", err)
@@ -95,7 +96,7 @@ var rootCmd = &cobra.Command{
 			curlCmd = string(fileBytes)
 		} else {
 			// If no command source is specified and stdin is not available, show usage and exit
-			fmt.Fprintf(os.Stderr, "Error: either --command/-c or --file/-f is required, or pipe input via stdin\n\n")
+			fmt.Fprintf(os.Stderr, "Error: either --command/-c or --file/-f or --stdin/-s is required, or pipe input via stdin\n\n")
 			cmd.Help()
 			os.Exit(1)
 		}
@@ -140,6 +141,7 @@ func init() {
 	// Input options group
 	rootCmd.Flags().StringVarP(&commandStr, "command", "c", "", "Curl command as a string")
 	rootCmd.Flags().StringVarP(&commandFile, "file", "f", "", "File containing the curl command")
+	rootCmd.Flags().BoolVarP(&commandStdin, "stdin", "s", false, "Stdin contains the curl command")
 
 	// Mark flags with their group
 	for _, name := range []string{"command", "file"} {

@@ -36,6 +36,7 @@ go install github.com/noperator/curlmin/cmd/curlmin@latest
 Input:
   -c, --command string   Curl command as a string
   -f, --file string      File containing the curl command
+  -s, --stdin            Stdin contains the curl command
 
 Comparison:
       --body     Compare body content (default true)
@@ -54,10 +55,11 @@ Flags:
   -v, --verbose   Verbose output
 ```
 
-You can provide the curl command in one of three ways:
+You can provide the curl command in several ways:
 1. Use `--command` to specify the curl command as a string
 2. Use `--file` to read the curl command from a file (`--file -` will read from stdin)
 3. Pipe the curl command directly to curlmin (e.g., `cat curl.sh | curlmin`)
+4. Use `--stdin` and paste the curl command into the terminal
 
 In this example, we start with a big ol' curl command with a bunch of unnecessary headers, cookies, and query parameters, and then use curlmin to strip it down to the minimal necessary request elements that result in the same response:
 
